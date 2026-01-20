@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خالص اردو مضمون لکھاری</title>
+    <!-- Marked.js for Markdown conversion -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- Urdu Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gulzar&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- UI & FONTS --- */
+        :root {
+            --primary: #2563eb; 
+            --hover: #1d4ed8;
+            --bg: #f8f9fa; 
+            --card: #ffffff;
+            --text-main: #212529;
+            --text-light: #6c757d;
+        }
+
+        body {
+            /* فونٹ کی ترجیحات: جمیل نوری (کمپیوٹر والا) -> گلزار (ویب والا) */
+            font-family: 'Jameel Noori Nastaliq', 'Gulzar', 'Noto Nastaliq Urdu', serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            direction: rtl; 
+            text-align: right;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card);
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid #eaeaea;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            font-weight: normal; 
+            margin-bottom: 10px;
+            font-size: 32px;
+            line-height: 1.6;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        /* INPUTS */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr; 
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .controls-grid { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-family: 'Jameel Noori Nastaliq', 'Gulzar', serif;
+            font-size: 18px; 
+            background: #fff;
+            color: #333;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            text-align: right;
+            height: 50px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* BUTTONS */
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-family: 'Jameel Noori Nastaliq', 'Gulzar', serif;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-generate {
+            background-color: var(--primary);
+            color: white;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+        .btn-generate:hover {
+            background-color: var(--hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-generate:disabled {
+            background-color: #a5b4fc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* OUTPUT AREA */
+        #output-area {
+            margin-top: 40px;
+            display: none;
+            border-top: 2px solid #f1f5f9;
+            padding-top: 30px;
+        }
+
+        .paper-content {
+            font-family: 'Jameel Noori Nastaliq', 'Gulzar', serif; 
+            line-height: 2.4; 
+            color: #2d3748;
+            font-size: 20px; 
+            text-align: justify;
+            text-justify: inter-word;
+            direction: rtl;
+        }
+
+        .paper-content p, .paper-content li { margin-bottom: 20px; }
+
+        .paper-content h1, .paper-content h2, .paper-content h3 {
+            color: #111;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-weight: normal;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        /* ACTIONS */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .btn-copy { background-color: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+        .btn-copy:hover { background-color: #e2e8f0; color: #0f172a; }
+
+        .btn-download { background-color: #10b981; color: white; }
+        .btn-download:hover { background-color: #059669; }
+
+        /* Loader */
+        .progress-bar {
+            height: 6px; width: 100%; background: #f3f4f6; margin-top: 20px;
+            border-radius: 3px; overflow: hidden; display: none; transform: scaleX(-1);
+        }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.4s ease; }
+        .status-text { text-align: center; font-size: 16px; color: #64748b; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+  (0300-568-2345)
+    <h1>📝 خالص اردو مضمون لکھاری</h1>
+    <p class="subtitle">100٪ اردو (بغیر ہندی ملاوٹ) • ورڈ فارمیٹ </p>
+
+    <div class="controls-grid">
+        <!-- Topic -->
+        <div>
+            <label>مضمون کا عنوان</label>
+            <input type="text" id="topic" placeholder="مثال: مہنگائی اور عام آدمی">
+        </div>
+
+        <!-- Complexity -->
+        <div>
+            <label>الفاظ کا معیار</label>
+            <select id="complexity">
+                <option value="Easy" selected>آسان (عام فہم)</option>
+                <option value="Medium">درمیانہ (معیاری اردو)</option>
+                <option value="Hard">مشکل (ادبی/تحقیقی)</option>
+            </select>
+        </div>
+
+        <!-- Length -->
+        <div>
+            <label>طوالت</label>
+            <select id="length">
+                <option value="Short" selected>مختصر</option>
+                <option value="Medium">درمیانہ</option>
+                <option value="Long">طویل</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="generateEssay()" id="genBtn" class="btn-generate">خالص اردو مضمون لکھیں ✨</button>
+
+    <!-- Progress -->
+    <div class="progress-bar" id="pBar"><div class="progress-fill" id="pFill"></div></div>
+    <div class="status-text" id="statusText"></div>
+
+    <!-- Output Area -->
+    <div id="output-area">
+        <div id="content" class="paper-content"></div>
+        
+        <div class="actions" id="actionBtns">
+            <button class="btn-copy" onclick="copyRichText()">📋 کاپی کریں</button>
+            <button class="btn-download" onclick="downloadWordDoc()">💾 ورڈ فائل ڈاؤنلوڈ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Config: Using 'openai' via Pollinations usually gives better Urdu than mistral
+    const MODEL = 'openai'; 
+
+    async function generateEssay() {
+        const topic = document.getElementById('topic').value;
+        const complexity = document.getElementById('complexity').value;
+        const length = document.getElementById('length').value;
+        
+        const btn = document.getElementById('genBtn');
+        const contentDiv = document.getElementById('content');
+        const outputArea = document.getElementById('output-area');
+        const actionBtns = document.getElementById('actionBtns');
+        const pBar = document.getElementById('pBar');
+        const pFill = document.getElementById('pFill');
+        const status = document.getElementById('statusText');
+
+        if (!topic) { alert("براہ کرم عنوان درج کریں"); return; }
+
+        // UI Reset
+        btn.disabled = true;
+        outputArea.style.display = 'block';
+        contentDiv.innerHTML = '';
+        actionBtns.style.display = 'none';
+        pBar.style.display = 'block';
+        pFill.style.width = '5%';
+        status.innerText = "شروعات کی جا رہی ہے...";
+
+        // --- UNIQUE LOGIC ---
+        const perspectives = [
+            "Discuss social impacts.", "Analyze historical background.", 
+            "Focus on future challenges.", "Critical analysis.", "Pros and cons."
+        ];
+        const randomPerspective = perspectives[Math.floor(Math.random() * perspectives.length)];
+        const uniqueID = Math.floor(Math.random() * 1000000); 
+
+        // --- STRICT URDU INSTRUCTIONS ---
+        let toneInstruction = "";
+        if (complexity === "Easy") {
+            toneInstruction = "Write in very simple Urdu. Use easy words.";
+        } else if (complexity === "Medium") {
+            toneInstruction = "Write in standard professional Urdu.";
+        } else {
+            toneInstruction = "Write in high-level literary Urdu.";
+        }
+
+        try {
+            // STEP 1: Introduction
+            pFill.style.width = '20%';
+            status.innerText = "تعارف لکھا جا رہا ہے...";
+            let intro = await fetchAI(topic, `Write an introduction in URDU for "${topic}". Perspective: ${randomPerspective}. ${toneInstruction}. RULES: NO HINDI CHARACTERS. ID: ${uniqueID}`);
+            appendSection("تعارف (Introduction)", intro);
+
+            // STEP 2: Body
+            pFill.style.width = '60%';
+            status.innerText = "تفصیل لکھی جا رہی ہے...";
+            let body = await fetchAI(topic, `Write body paragraphs in URDU for "${topic}". Length: ${length}. ${toneInstruction}. RULES: PURE URDU SCRIPT ONLY. NO HINDI. ID: ${uniqueID}`);
+            appendSection("تفصیلی جائزہ", body);
+
+            // STEP 3: Conclusion
+            pFill.style.width = '90%';
+            status.innerText = "نتیجہ اخذ کیا جا رہا ہے...";
+            let conc = await fetchAI(topic, `Write a conclusion in URDU for "${topic}". ${toneInstruction}. RULES: NO DEVANAGARI SCRIPT. ID: ${uniqueID}`);
+            appendSection("حرفِ آخر", conc);
+
+            // Finish
+            pFill.style.width = '100%';
+            status.innerText = "مکمل ہو گیا!";
+            actionBtns.style.display = 'grid'; 
+            btn.disabled = false;
+            btn.innerText = "دوبارہ لکھیں";
+
+        } catch (error) {
+            status.innerText = "Error: " + error.message;
+            status.style.color = "red";
+            btn.disabled = false;
+        }
+    }
+
+    async function fetchAI(topic, prompt) {
+        // 1. Strict Prompting
+        const fullPrompt = `${prompt} 
+        CRITICAL INSTRUCTION: WRITE ONLY IN URDU (PERSO-ARABIC SCRIPT). 
+        DO NOT USE HINDI/DEVANAGARI CHARACTERS (like क, ख, ग). 
+        DO NOT MIX LANGUAGES.`;
+        
+        const seed = Math.floor(Math.random() * 9999999);
+        const url = `https://text.pollinations.ai/${encodeURIComponent(fullPrompt)}?model=${MODEL}&seed=${seed}`;
+        
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Server Busy");
+        
+        let text = await res.text();
+        
+        // 2. JAVASCRIPT CLEANER (The Real Fix)
+        // This Regex removes any character in the Hindi/Devanagari Unicode block
+        text = text.replace(/[\u0900-\u097F]/g, ""); 
+        
+        return text;
+    }
+
+    function appendSection(title, markdown) {
+        const div = document.createElement('div');
+        div.innerHTML = `<h3>${title}</h3><div>${marked.parse(markdown)}</div>`;
+        document.getElementById('content').appendChild(div);
+    }
+
+    // --- COPY & DOWNLOAD ---
+    async function copyRichText() {
+        const content = document.getElementById('content');
+        try {
+            const type = "text/html";
+            const blob = new Blob([content.innerHTML], { type });
+            const data = [new ClipboardItem({ [type]: blob })];
+            await navigator.clipboard.write(data);
+            alert("کاپی ہو گیا!");
+        } catch (err) {
+            navigator.clipboard.writeText(content.innerText);
+            alert("کاپی ہو گیا! (Plain Text)");
+        }
+    }
+
+    function downloadWordDoc() {
+        const topic = document.getElementById('topic').value;
+        const content = document.getElementById('content').innerHTML;
+
+        const preHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40' dir='rtl'>
+        <head><meta charset='utf-8'><title>${topic}</title>
+        <style>
+            body { font-family: 'Jameel Noori Nastaliq', Arial; font-size:16pt; text-align:justify; line-height:1.6; direction: rtl; }
+            h1, h2, h3 { font-weight: bold; margin-top: 20px; }
+        </style>
+        </head><body>`;
+        const postHtml = "</body></html>";
+
+        const html = preHtml + content + postHtml;
+        const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+        const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = topic.replace(/\s+/g, '_') + '_Urdu_Essay.doc'; 
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
